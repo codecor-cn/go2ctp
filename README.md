@@ -24,8 +24,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/pseudocodes/go2ctp/ctp"
-	"github.com/pseudocodes/go2ctp/thost"
+	"github.com/codecor-cn/go2ctp/ctp"
+	"github.com/codecor-cn/go2ctp/thost"
 )
 
 func init() {
@@ -118,8 +118,8 @@ import (
 	"time"
 	"runtime"
 
-	"github.com/pseudocodes/go2ctp/ctp_dyn"
-	"github.com/pseudocodes/go2ctp/thost"
+	"github.com/codecor-cn/go2ctp/ctp_dyn"
+	"github.com/codecor-cn/go2ctp/thost"
 )
 
 func init() {
@@ -185,7 +185,7 @@ func main() {
 	var (
 		mdapi     thost.MdApi
 		frontAddr string
-		
+
 		CTPLibPathMacos = "/the/user/path/to/thostmduserapi_se.framework/thostmduserapi_se"
 		CTPLibPathLinux = "/the/user/path/to/thostmduserapi_se.so"
 		CTPLibPathWindows = "C:\\the\\user\\path\\to\\thostmduserapi_se.dll"
@@ -225,7 +225,7 @@ func main() {
 
 ## FAQ
 **Q.01**: 为什么在有了 [*pseudocodes/goctp*](https://github.com/pseudocodes/goctp) 项目之后又开启了 *go2ctp* 项目
- 
+
 **A.01**: 发现前项目使用后切换平台 (MacOS), 使用 OpenCTP TTS 系统，以及穿透式认证时(使用 CP 版本) 比较不方便，在静态编译封装的方式下只能将不同的平台库放在不同的分支下，再加上未来对 *ctp-mini* 的支持，就在本项目集中对不同平台的 CTP 库进行集中提供
 
 **Q.02**: 与 [*github.com/hankchan/goctp*](https://github.com/hankchan/goctp) 项目有什么区别
@@ -233,7 +233,7 @@ func main() {
 **A.02**: 该项目最早来自 *github.com/qerio/goctp*，是最早可用的完整 golang 版本 ctp 封装，利用 *go build* 对 *swig* 的自动化编译支持，对 CTP 的头文件进行解析并生成中间代码参与编译，一般大家使用的 goctp 封装 **80%** 都来自该项目的衍生品
 > 该项目的问题：
 > 1. swig 展开后的中间代码高达十几万行，编译比较慢，约超过 5 分钟
-> 2. 早期更新 CTP 库版本时，需要修改部分 CTP 头文件内容，例如行情接口 `SubscribeMarketData` 的合约参数声明方式需要修改，否则 *swig* 在生成接口时无法生成 `__goslice__` 模式的参数，该问题 [#749](https://github.com/swig/swig/issues/749) 2016 年提出, 直到 2022 年 swig 才修复 
+> 2. 早期更新 CTP 库版本时，需要修改部分 CTP 头文件内容，例如行情接口 `SubscribeMarketData` 的合约参数声明方式需要修改，否则 *swig* 在生成接口时无法生成 `__goslice__` 模式的参数，该问题 [#749](https://github.com/swig/swig/issues/749) 2016 年提出, 直到 2022 年 swig 才修复
 > 3. 由于(1) 中的原因，在开发时 IDE 的提示无法及时给出，同时 `swig` 生成的接口代码以及使用方式并不友好
 > 4. Debug 跟踪困难;
 
@@ -252,7 +252,7 @@ func main() {
 > * v2 版本对一些交易基础功能提供了进一步的抽象封装;
 > * v2 版本在 v1 版本的基础上做了增强，改用 map 来存储实例指针与对应对象 [quote.go](https://github.com/haifengat/goctp/blob/4f6f9df33fba15d28bf55209fc8111057c9546c7/quote.go#L113C14-L113C45), 可能出于使用频度的考虑，该 map 并未上锁，而 swig 展开代码对使用的 map 进行了并发锁处理；
 > * 切换平台库依然不方便，v1 与 v2 版本都是通过拓展 clang 代码二次封装 so 库，绑定官方版本 API 库，如涉及切换平台库或穿透式认证场景时，还需用户自行编译动态库以及维护该 repo 的分支，对开发能力较弱的用户不友好；该项目对进一步的平台化开发支持有限；
- 
+
 > 本项目解决问题：
 > * 封装层数低，只提供一次 cgo 桥接转换，不涉及数据深拷贝
 > * 运行时多个 API 实例共存，不同平台的 API 实例可以同时存在一个进程空间中，例如可以同时连接实盘， SIMNOW， OPENCTP
@@ -278,7 +278,7 @@ func main() {
 
 **Q.05**: ctp 目录和 ctp_dyn 目录的封装有什么不同
 
-**A.05**: 
+**A.05**:
 > * ctp 的封装来自 [*pseudocodes/goctp*](https://github.com/pseudocodes/goctp), 剔除了 *lite* 和 *convert* 相关代码，原则上只提供一层封装，直接桥接 cgo 空间回调过来的数据
 > * ctp 目录属于静态编译链接，其他项目采用该目录下的代码，依赖的动态库的路径会在编译构建期完成初始绑定，默认路径为 go2ctp 库的存放路径，只部署二进制程序在 Linux 环境需要设置 LD_LIBRARY_PATH 环境变量来提供依赖的 ctp 动态库路径; MacOS 环境一般不用再独立设置 `@rpath`，推荐 MacOS 环境采用 ctp_dyn 依赖; Windows 环境由于 dll 无法使用 rpath，`ctp` 包改为运行期按模块名加载，将官方 dll 与可执行文件同目录部署即可
 > * ctp_dyn 封装方式采用了读取动态库符号的方式，通过在运行时提供动态库的路径，完成 API 实例对象的生成和绑定，理论上 ctp_dyn 的封装方式更灵活方便，可以通过配置的方式动态的替换 linux 下不同平台的库，包括官方生产和测评版本，rohan(融航)，openctp-tts 平台，无需再编译项目代码. ctp_dyn 同时支持 openctp 的 MacOS 版本 dylib 与 Windows 版本 dll
@@ -290,7 +290,7 @@ func main() {
 **A.06**: 相关信息如下
 > *	官方从 CTP 6.7.0 版本开始提供 `.framework` 的动态库，而不像 OpenCTP 那样采用 `.dylib` 来提供支持
 > *	官方打包发布的 `framework` 包可能有设置问题，包中软连接变成文本文件，如果直接引入该 `framework` 至 `Xcode` 项目会造成无法编译；本项目内置的 `v6.7.13_MacOS_20260529` 包中软连接正常，无需额外处理
-> * `framework` 静态编译时就需要设定 `@rpath` 路径，运行二进制文件时才能获得动态库的路径，在这种场景下，更合适的方式还是采用动态库 `dlopen` 方式, 
+> * `framework` 静态编译时就需要设定 `@rpath` 路径，运行二进制文件时才能获得动态库的路径，在这种场景下，更合适的方式还是采用动态库 `dlopen` 方式,
 > * MacOS 命令行下可以直接编译源代码程序并链接 `framework`，首次运行启动之后请到`系统设置->隐私与安全性->安全性` 标签中对 `thostmduserapi_se` 以及 `thosttraderapi_se` 这两个文件进行信任允许操作
 
 **Q.07**: OpenCTP 与上期 CTP 在 MacOS 环境的区别
@@ -305,7 +305,7 @@ virtual int ReqUserLogin(CThostFtdcReqUserLoginField* pReqUserLoginField, int nR
 // MacOS 接口 (v6.7.13 之前)
 virtual int ReqUserLogin(CThostFtdcReqUserLoginField* pReqUserLoginField, int nRequestID, TThostFtdcSystemInfoLenType length, TThostFtdcClientSystemInfoType systemInfo) = 0;
 ```
-> * OpenCTP 提供的 MacOS 的头文件接口一直与 Linux 统一，即 `ReqUserLogin` 采用两参数接口，封装 `go2ctp` 过程中与 [@krenx](https://github.com/krenx1983) 沟通过这个问题，对方当时未有计划提供对标接口支持; 现在两者接口已一致，但 OpenCTP 在 MacOS 下提供的是 `.dylib` 而非 `.framework`，静态链接的 ctp package 绑定的是官方 `framework`，因此 MacOS 环境下使用 OpenCTP 库时仍请采用 ctp_dyn package，编译指令如下 
+> * OpenCTP 提供的 MacOS 的头文件接口一直与 Linux 统一，即 `ReqUserLogin` 采用两参数接口，封装 `go2ctp` 过程中与 [@krenx](https://github.com/krenx1983) 沟通过这个问题，对方当时未有计划提供对标接口支持; 现在两者接口已一致，但 OpenCTP 在 MacOS 下提供的是 `.dylib` 而非 `.framework`，静态链接的 ctp package 绑定的是官方 `framework`，因此 MacOS 环境下使用 OpenCTP 库时仍请采用 ctp_dyn package，编译指令如下
 
 ```shell
 ?> cd sample/simple_trader && go build -tags openctp
@@ -316,10 +316,10 @@ virtual int ReqUserLogin(CThostFtdcReqUserLoginField* pReqUserLoginField, int nR
 
 **Q.08**: ctp_dyn 高版本的封装(6.7.7) 是否兼容低版本 (6.7.2) 的动态库
 
-**A.08**: 相关信息 
+**A.08**: 相关信息
 * CTP `v6.7.7` 版本在 `RegisterFront` 增加了新方法，破坏了 `v6.7.2` 版本之前的类方法的内存布局排序, 因此 `v6.7.7` 的封装不兼容 `v6.7.2`
 * 实测 linux 环境中 `v6.7.2` 封装文件能支持 CTP 动态库版本到 `v6.5.1`, 高版本的 API 无法在低版本动态库调用时使用
-*  `6.7.7` 分支 `ctp_dyn` 不兼容 `6.7.2` 版本的 ctp/openctp 的动态库, 如果高版本封装加载了低版本动态库，程序编译运行之后会发生卡死或提示出错； 
+*  `6.7.7` 分支 `ctp_dyn` 不兼容 `6.7.2` 版本的 ctp/openctp 的动态库, 如果高版本封装加载了低版本动态库，程序编译运行之后会发生卡死或提示出错；
 * `6.7.11` 分支 `ctp_dyn` 不兼容之前任何版本；
 * `6.7.13` 分支 `ctp_dyn` 不兼容之前任何版本，该版本新增了多个虚函数并调整了 `SubscribePrivateTopic` 的参数，类方法内存布局与 `6.7.11` 不同；MacOS 与 Linux 的封装代码自该版本起完全一致；
 * 存在能够强制加载低版本动态库函数的封装方案，但是考虑到生产环境下应不隐藏风险，尽早抛出错误的原则，未采用强制加载的封装方案.
@@ -332,7 +332,7 @@ virtual int ReqUserLogin(CThostFtdcReqUserLoginField* pReqUserLoginField, int nR
 * Windows 环境仅支持 windows/amd64 (32 位编译期报错)，编译需 MinGW-w64 工具链 (详见 FAQ A.04)；`ctp` 包部署时 dll 必须与可执行文件同目录，`ctp_dyn` 包按路径显式传入 dll
 * Windows 下 `GetApiVersion()` 返回编译期版本号 `6.7.13` (官方 Windows dll 未导出该静态函数)，与 Linux 返回的完整构建戳存在差异
 
- 
+
 ## 同类项目
 
 | 项目地址                                                                                                                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 推荐指数 |
@@ -352,9 +352,9 @@ virtual int ReqUserLogin(CThostFtdcReqUserLoginField* pReqUserLoginField, int nR
   *  订单簿可视化展示
 * https://github.com/pseudocodes/light-trader
 * https://github.com/pseudocodes/open-md-gateway-go
-	* 高性能期货行情数据网关，兼容 [`DIFF`](https://doc.shinnytech.com/diff/latest/general.html) 协议 
+	* 高性能期货行情数据网关，兼容 [`DIFF`](https://doc.shinnytech.com/diff/latest/general.html) 协议
 * https://github.com/pseudocodes/datacollect
-    * CTP 客户端系统信息采集库封装 
+    * CTP 客户端系统信息采集库封装
 * alpha-trade-gateway (incoming)
 
 
@@ -364,11 +364,11 @@ virtual int ReqUserLogin(CThostFtdcReqUserLoginField* pReqUserLoginField, int nR
 
 
 ## Reference
- 【1】[*github.com/pseudocodes/goctp*](https://github.com/pseudocodes/goctp)   
+ 【1】[*github.com/pseudocodes/goctp*](https://github.com/pseudocodes/goctp)
 
  【2】[*github.com/haifengat/goctp*](https://github.com/haifengat/goctp)
 
- 【3】[*github.com/hankchan/goctp*](https://github.com/hankchan/goctp) 
+ 【3】[*github.com/hankchan/goctp*](https://github.com/hankchan/goctp)
 
 ## 免责声明
 本项目明确拒绝对产品做任何明示或暗示的担保。由于软件系统开发本身的复杂性，无法保证本项目完全没有错误。如选择使用本项目表示您同意错误和/或遗漏的存在，在任何情况下本项目对于直接、间接、特殊的、偶然的、或间接产生的、使用或无法使用本项目进行交易和投资造成的盈亏、直接或间接引起的赔偿、损失、债务或是任何交易中止均不承担责任和义务。

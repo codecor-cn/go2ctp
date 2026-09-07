@@ -320,7 +320,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/pseudocodes/go2ctp/thost"
+	"github.com/codecor-cn/go2ctp/thost"
 )
 
 type TraderOption func(api *TraderApi)

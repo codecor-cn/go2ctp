@@ -36,7 +36,7 @@ import "C"
 import (
 	"runtime/cgo"
 
-	"github.com/pseudocodes/go2ctp/thost"
+	"github.com/codecor-cn/go2ctp/thost"
 )
 
 const (

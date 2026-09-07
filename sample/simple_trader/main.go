@@ -21,10 +21,10 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/codecor-cn/go2ctp/ctp"
+	"github.com/codecor-cn/go2ctp/ctp_dyn"
+	"github.com/codecor-cn/go2ctp/thost"
 	"github.com/gookit/goutil/dump"
-	"github.com/pseudocodes/go2ctp/ctp"
-	"github.com/pseudocodes/go2ctp/ctp_dyn"
-	"github.com/pseudocodes/go2ctp/thost"
 	"golang.org/x/text/encoding/simplifiedchinese"
 )
 
